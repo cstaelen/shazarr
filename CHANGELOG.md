@@ -4,7 +4,7 @@ Shazarr notable changes.
 
 [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) format.
 
-## 📦 0.4.0
+## 📦 0.3.10
 
 ### 🚀 Fixed
 
