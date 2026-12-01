@@ -1,21 +1,31 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Haptics } from "@capacitor/haptics";
-import { ScreenOrientation } from "@capacitor/screen-orientation";
 import { VoiceRecorder } from "capacitor-voice-recorder";
 import { Shazam } from "shazam-api";
-import { ShazamRoot } from "shazam-api/dist/types";
 
-import { RECORD_DURATION } from "../../constant";
-import { ErrorCodeType } from "../Config/errorCode";
+import { RECORD_DURATION, SEARCH_TIMEOUT } from "../../constant";
+import errorCodes, { ErrorCodeType } from "../Config/errorCode";
 import { useConfigProvider } from "../Config/useConfig";
 import { HistoryItem } from "../History/context";
 import { useHistoryProvider } from "../History/useHistory";
 
-import { mockRecordBase64 } from "./mock/recordBase64";
 import { RecordingStatusType, ShazarrContext } from "./context";
 import { transcodePCM16 } from "./utils";
 
 export type { RecordingStatusType } from "./context";
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const withTimeout = <T,>(promise: Promise<T>) =>
+  Promise.race([
+    promise,
+    wait(SEARCH_TIMEOUT).then(() => Promise.reject(new Error("SHAZAM_API_ERROR"))),
+  ]) as Promise<T>;
+
+const toErrorCode = (error: unknown): ErrorCodeType => {
+  const message = error instanceof Error ? error.message : "";
+  return message in errorCodes ? (message as ErrorCodeType) : "ERROR_RECORDING";
+};
 
 export function ShazarrProvider({ children }: { children: ReactNode }) {
   const [audio, setAudio] = useState<string>();
@@ -31,6 +41,9 @@ export function ShazarrProvider({ children }: { children: ReactNode }) {
     actions: { addItemToHistory },
   } = useHistoryProvider();
 
+  /** One search at a time: starting or cancelling one bumps the id */
+  const searchId = useRef(0);
+
   const vibrateAction = async () => {
     try {
       await Haptics.vibrate();
@@ -39,140 +52,116 @@ export function ShazarrProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  /** Hands the microphone back, whatever state the recorder is in. */
+  const releaseRecorder = async () => {
+    try {
+      const { status } = await VoiceRecorder.getCurrentStatus();
+      if (status !== "NONE") await VoiceRecorder.stopRecording();
+    } catch (err) {
+      console.error("shazarr:", err);
+    }
+  };
+
   const dismissInlineResult = () => {
     setShowInlineResult(false);
   };
 
   const resetSearch = async () => {
+    searchId.current += 1;
+
     setShowInlineResult(false);
     setAudio(undefined);
     setRecordingStatus("inactive");
     setShazarrLoading(false);
-
-    await ScreenOrientation.unlock();
-
-    try {
-      const { status } = await VoiceRecorder.getCurrentStatus();
-      if (status === "RECORDING") {
-        await VoiceRecorder.stopRecording();
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  function handleTesting(date: number) {
-    const audioData = mockRecordBase64;
-    setAudio(audioData);
-    if (!isNetworkConnected) {
-      addItemToHistory({
-        title: "Offline record",
-        artist: "Not discovered",
-        date: date,
-        stream: audioData,
-      });
-      setRecordingStatus("inactive");
-      return;
-    }
-    setRecordingStatus("searching");
-    processTranscoding(audioData);
-  }
-
-  const processShazam = async (samples: number[]) => {
-    const shazam = new Shazam();
-
-    shazam
-      .fullRecognizeSong(samples)
-      .then((value: ShazamRoot | null) => {
-        console.log("shazarr:", value);
-        const response = value?.track;
-        if (response?.title) {
-          addItemToHistory({
-            title: response.title,
-            artist: response.subtitle,
-            date: Date.now(),
-            data: response,
-          });
-          setShowInlineResult(true);
-        } else {
-          setRecordingError("SHAZARR_NOT_FOUND" as never);
-        }
-      })
-      .catch((err) => {
-        console.error("shazarr:", err);
-        setRecordingError("SHAZAM_API_ERROR" as never);
-      })
-      .finally(async () => {
-        await vibrateAction();
-        await ScreenOrientation.unlock();
-        setRecordingStatus("inactive");
-        setShazarrLoading(false);
-      });
-  };
-
-  const processTranscoding = (recordDataBase64: string) => {
-    setShazarrLoading(true);
-    transcodePCM16(recordDataBase64).then((pcm16) => {
-      processShazam(pcm16);
-    });
-  };
-
-  const startRecording = async (duration: number = RECORD_DURATION) => {
     setRecordingError(undefined);
+
+    await releaseRecorder();
+  };
+
+  const runSearch = async (getRecord: () => Promise<string | undefined>) => {
+    await resetSearch();
+    const id = searchId.current;
+    const isCurrent = () => searchId.current === id;
+
     try {
-      const { value: hasPerm } = await VoiceRecorder.hasAudioRecordingPermission();
+      const record = await getRecord();
 
-      if (!hasPerm) {
-        const { value: resultRequestPerm } = await VoiceRecorder.requestAudioRecordingPermission();
+      if (!isCurrent()) return;
+      if (!record) throw new Error("EMPTY_RECORDING");
 
-        if (!resultRequestPerm) return;
-      }
+      setAudio(record);
+      await vibrateAction();
 
-      vibrateAction();
-      setRecordingStatus("recording");
-
-      const { value: isRecording } = await VoiceRecorder.startRecording();
-
-      if (isRecording) {
-        setTimeout(async () => {
-          const {
-            value: { recordDataBase64 },
-          } = await VoiceRecorder.stopRecording();
-
-          const audioData =
-            import.meta.env.VITE_STAGE === "testing" ? mockRecordBase64 : recordDataBase64;
-
-          if (!audioData) return;
-
-          setAudio(audioData);
-          setRecordingStatus("searching");
-          await vibrateAction();
-
-          if (!isNetworkConnected) {
-            addItemToHistory({
-              title: "Offline record",
-              artist: "Not discovered",
-              date: Date.now(),
-              stream: audioData,
-            });
-            setRecordingStatus("inactive");
-            return;
-          }
-
-          processTranscoding(audioData);
-        }, duration);
-      }
-    } catch (err) {
-      console.error(err);
-
-      if (import.meta.env.VITE_STAGE === "testing") {
-        handleTesting(Date.now());
+      if (!isNetworkConnected) {
+        addItemToHistory({
+          title: "Offline record",
+          artist: "Not discovered",
+          date: Date.now(),
+          stream: record,
+        });
         return;
       }
 
-      resetSearch();
-      setRecordingError("ERROR_RECORDING" as never);
+      setRecordingStatus("searching");
+      setShazarrLoading(true);
+
+      const samples = await transcodePCM16(record);
+      const result = await withTimeout(new Shazam().fullRecognizeSong(samples)).catch((err) => {
+        console.error("shazarr:", err);
+        throw new Error("SHAZAM_API_ERROR");
+      });
+
+      if (!isCurrent()) return;
+
+      console.log("shazarr:", result);
+      const track = result?.track;
+
+      if (!track?.title) throw new Error("SHAZARR_NOT_FOUND");
+
+      addItemToHistory({
+        title: track.title,
+        artist: track.subtitle,
+        date: Date.now(),
+        data: track,
+      });
+      setShowInlineResult(true);
+    } catch (err) {
+      console.error("shazarr:", err);
+      if (isCurrent()) setRecordingError(toErrorCode(err));
+    } finally {
+      if (isCurrent()) {
+        setRecordingStatus("inactive");
+        setShazarrLoading(false);
+        await vibrateAction();
+        await releaseRecorder();
+      }
     }
+  };
+
+  const startRecording = (duration: number = RECORD_DURATION) =>
+    runSearch(async () => {
+      const { value: hasPerm } = await VoiceRecorder.hasAudioRecordingPermission();
+
+      if (!hasPerm) {
+        const { value: granted } = await VoiceRecorder.requestAudioRecordingPermission();
+        if (!granted) throw new Error("MISSING_PERMISSION");
+      }
+
+      await vibrateAction();
+      setRecordingStatus("recording");
+
+      await VoiceRecorder.startRecording();
+      await wait(duration);
+
+      const { value } = await VoiceRecorder.stopRecording();
+      return value.recordDataBase64;
+    });
+
+  const searchOfflineRecord = (item: HistoryItem) => {
+    if (!item?.stream) return;
+    const { stream } = item;
+
+    return runSearch(async () => stream);
   };
 
   const hasCheckedLaunchConfig = useRef(false);
@@ -188,15 +177,6 @@ export function ShazarrProvider({ children }: { children: ReactNode }) {
     setTimeout(() => startRecording(), 0);
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
-
-  const searchOfflineRecord = (item: HistoryItem) => {
-    if (!item?.stream) return;
-
-    resetSearch();
-    setAudio(item.stream);
-    setRecordingStatus("searching");
-    processTranscoding(item.stream);
-  };
 
   const value = {
     recordingError,

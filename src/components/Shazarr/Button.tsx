@@ -26,9 +26,11 @@ export default function ShazarrButton() {
         <IconButton
           data-testid="record-button"
           onClick={() => {
-            resetSearch();
+            // Idle: start a new cycle. Busy: the tap cancels the running one.
             if (recordingStatus === "inactive") {
               startRecording();
+            } else {
+              resetSearch();
             }
           }}
         >
