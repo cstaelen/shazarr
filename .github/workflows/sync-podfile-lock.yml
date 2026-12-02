@@ -1,0 +1,99 @@
+name: Sync iOS Podfile.lock
+
+# Dependabot bumps @capacitor/* in package.json and pnpm-lock.yaml, but it has no
+# idea ios/App/Podfile.lock exists. `pod install --deployment` in pr.yml then goes
+# red on every single Capacitor bump — on purpose, that strictness is the guard
+# added for issue #385. Regenerating the pod lock is the one piece dependabot
+# cannot do itself, so this workflow does it and pushes the result back.
+on:
+  pull_request:
+    branches:
+      - main
+    # Deliberately not ios/App/Podfile.lock: the push below must not retrigger
+    # this workflow.
+    paths:
+      - package.json
+      - pnpm-lock.yaml
+      - ios/App/Podfile
+
+# A dependabot-triggered `pull_request` run gets a read-only GITHUB_TOKEN unless
+# the workflow asks for more, and dependabot branches live in this repo rather
+# than a fork, so this is enough to commit.
+permissions:
+  contents: write
+
+# Same reasoning as pr.yml: one run per PR, a new push supersedes the one in
+# flight, and macOS runners are the scarcest ones.
+concurrency:
+  group: sync-podfile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Sync Podfile.lock
+    if: github.actor == 'dependabot[bot]'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      # Failing here, loudly and in one second, beats burning a macOS runner to
+      # produce a commit that cannot be pushed.
+      - name: Check push token is configured
+        env:
+          PUSH_TOKEN: ${{ secrets.PODFILE_SYNC_TOKEN }}
+        run: |
+          if [ -z "$PUSH_TOKEN" ]; then
+            echo "::error::PODFILE_SYNC_TOKEN is missing. Add a fine-grained PAT with 'Contents: read and write' on this repo as a **Dependabot** secret (Settings > Secrets and variables > Dependabot)."
+            exit 1
+          fi
+
+      # The PR head branch, not the default merge ref: the commit has to land on
+      # the branch dependabot opened. The PAT is what makes the push at the end
+      # start a fresh set of checks — a push authenticated with GITHUB_TOKEN
+      # starts no workflow run at all, which would leave the new head SHA with
+      # none of the required checks and block the PR for good.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.PODFILE_SYNC_TOKEN }}
+
+      - uses: pnpm/action-setup@v4
+        name: Install pnpm
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: "pnpm"
+
+      # --no-frozen-lockfile matches what pr.yml does for dependabot actors.
+      # --ignore-scripts because all cocoapods needs from node_modules is the
+      # plugins' podspecs, and this job holds a write token while installing
+      # freshly bumped packages — no reason to run their install hooks too.
+      - name: Install app dependencies
+        run: pnpm install --no-frozen-lockfile --ignore-scripts
+
+      # No `cap copy` and no web build: resolving pods only reads the Podfile and
+      # the podspecs under node_modules.
+      - name: Resolve pods
+        working-directory: ./ios/App
+        run: pod install
+
+      # Only Podfile.lock is staged, so nothing else that the install may have
+      # written can ride along into the commit. Committing as dependabot[bot]
+      # keeps dependabot the owner of its own branch: a commit from anyone else
+      # makes it stop rebasing the PR when main moves ahead.
+      - name: Commit and push Podfile.lock
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- ios/App/Podfile.lock; then
+            echo "Podfile.lock is already in sync, nothing to push."
+            exit 0
+          fi
+          git config user.name "dependabot[bot]"
+          git config user.email "49699333+dependabot[bot]@users.noreply.github.com"
+          git add ios/App/Podfile.lock
+          git commit -m "chore(ios): sync Podfile.lock with bumped capacitor pods"
+          git push origin "HEAD:${HEAD_REF}"
