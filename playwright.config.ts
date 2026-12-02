@@ -54,7 +54,7 @@ export default defineConfig({
   ],
   // Run your local dev server before starting the tests.
   webServer: {
-    command: "VITE_STAGE=testing npm run start",
+    command: "VITE_STAGE=testing VITE_RECORD_DURATION=500 npm run start",
     url: "http://127.0.0.1:5173",
     reuseExistingServer: !process.env.CI,
   },

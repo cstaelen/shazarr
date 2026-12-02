@@ -4,6 +4,12 @@ Shazarr notable changes.
 
 [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) format.
 
+## 📦 0.3.10
+
+### 🚀 Fixed
+
+- Fix second recording failure #403
+
 ## 📦 0.3.9
 
 ### 🚀 Added
