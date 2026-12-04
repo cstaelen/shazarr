@@ -28,38 +28,38 @@ importers:
   .:
     dependencies:
       '@capacitor/android':
-        specifier: ^8.6.3
-        version: 8.6.3(@capacitor/core@8.6.3)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.0.0)
       '@capacitor/app':
         specifier: ^8.1.2
-        version: 8.1.2(@capacitor/core@8.6.3)
+        version: 8.1.2(@capacitor/core@9.0.0)
       '@capacitor/core':
-        specifier: ^8.6.3
-        version: 8.6.3
+        specifier: ^9.0.0
+        version: 9.0.0
       '@capacitor/device':
         specifier: ^8.0.3
-        version: 8.0.3(@capacitor/core@8.6.3)
+        version: 8.0.3(@capacitor/core@9.0.0)
       '@capacitor/filesystem':
         specifier: ^8.1.6
-        version: 8.1.6(@capacitor/core@8.6.3)
+        version: 8.1.6(@capacitor/core@9.0.0)
       '@capacitor/haptics':
         specifier: ^8.0.2
-        version: 8.0.2(@capacitor/core@8.6.3)
+        version: 8.0.2(@capacitor/core@9.0.0)
       '@capacitor/ios':
-        specifier: ^8.6.3
-        version: 8.6.3(@capacitor/core@8.6.3)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.0.0)
       '@capacitor/local-notifications':
         specifier: ^8.3.1
-        version: 8.3.1(@capacitor/core@8.6.3)
+        version: 8.3.1(@capacitor/core@9.0.0)
       '@capacitor/network':
         specifier: ^8.0.1
-        version: 8.0.1(@capacitor/core@8.6.3)
+        version: 8.0.1(@capacitor/core@9.0.0)
       '@capacitor/preferences':
         specifier: ^8.0.1
-        version: 8.0.1(@capacitor/core@8.6.3)
+        version: 8.0.1(@capacitor/core@9.0.0)
       '@capacitor/screen-orientation':
         specifier: ^8.0.2
-        version: 8.0.2(@capacitor/core@8.6.3)
+        version: 8.0.2(@capacitor/core@9.0.0)
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.3)(react@19.3.1)
@@ -77,7 +77,7 @@ importers:
         version: 2.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       capacitor-voice-recorder:
         specifier: ^7.0.6
-        version: 7.0.6(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3))
+        version: 7.0.6(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0))
       node:
         specifier: ^26.14.0
         version: 26.14.0
@@ -215,10 +215,10 @@ packages:
     resolution: {integrity: sha512-LwdZHpScM4Qz8Xw2iKSzS+cfglZzJGvofQICy7W7v4caru4EaAmyUuO6BGrbyQ2mYV11W0U8j5mBhd14dd3B0A==}
     engines: {node: '>=6.9.0'}
 
-  '@capacitor/android@8.6.3':
-    resolution: {integrity: sha512-hTRLGYBUr7UoFSvn+1dnTwgPV7q0FgcTAVA6Y2i0wYzEkq3vR3oSaIs6ERO8WiqeIAupbbL74iG3OwM7BA1bcQ==}
+  '@capacitor/android@9.0.0':
+    resolution: {integrity: sha512-Utw6UPfVUytTRgcaN7ijBci8YJGLqQnzpvfYIvmSwjm/3h4i9AHoUNlae+rlCoDbgXfVTYpoCkH9Z+hthLZDmQ==}
     peerDependencies:
-      '@capacitor/core': ^8.6.0
+      '@capacitor/core': ^9.0.0
 
   '@capacitor/app@8.1.2':
     resolution: {integrity: sha512-uKBlsrXH0IdvUn69e/KKYbZ32A06pcrUdG8LWuZ/6y33YMXZXLEEdNSwl+jKS/SrsTWqnePs8EqSWaiQM3mUGA==}
@@ -235,8 +235,8 @@ packages:
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@capacitor/core@8.6.3':
-    resolution: {integrity: sha512-WJ/DM2OTriEED5sI4jUyJU0NL3QJ/YenS2+SepW/nghMA5ixFJhm8NqGWdqDYYg+eRtJkjD8PcXtIxy4zTP0PA==}
+  '@capacitor/core@9.0.0':
+    resolution: {integrity: sha512-LbXWyB/KpqpKUxabIkhEK7KRjkNXaX8IBwm5zQyCpDbL2FAS6XNGmfyoSl+X6Mg4+z5XUYJXWYO3GAVx5QZRMQ==}
 
   '@capacitor/device@8.0.3':
     resolution: {integrity: sha512-rliPCCZwxtjU6200jJNDAsQhioyozV3fGgiP+NgRqtDOI7i+Jdz+DYNwEup+3MGZZ4NEmkuFaBeWLM3T01vJRg==}
@@ -253,10 +253,10 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor/ios@8.6.3':
-    resolution: {integrity: sha512-6J51zrE2pjH5SuQJ7n8WfffDGKeK1N504cydhxiuY5R0gfndyIajnhmhPlyA6BYKXObVC3ylwXPBdwFiInGvTA==}
+  '@capacitor/ios@9.0.0':
+    resolution: {integrity: sha512-7gpian5iCiUzWNDFbPDEr9Du7cyvgwLR1+bG2gbaow0hyscW1Smg0gihtFtyf4L2ojLy69+1wrgIJYa9RPzQ3Q==}
     peerDependencies:
-      '@capacitor/core': ^8.6.0
+      '@capacitor/core': ^9.0.0
 
   '@capacitor/local-notifications@8.3.1':
     resolution: {integrity: sha512-F7zu/+p/mIR958YP4axOkeI5hBKRaXDyYjbNPrAil2wWfd7OxScPSTvP9t85NpQ0eULVRu0/sntoxOg6ck477A==}
@@ -3746,13 +3746,13 @@ snapshots:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.28.5
 
-  '@capacitor/android@8.6.3(@capacitor/core@8.6.3)':
+  '@capacitor/android@9.0.0(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/app@8.1.2(@capacitor/core@8.6.3)':
+  '@capacitor/app@8.1.2(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
   '@capacitor/assets@4.0.0(@types/node@22.14.0)(typescript@7.0.2)':
     dependencies:
@@ -3799,42 +3799,42 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@capacitor/core@8.6.3':
+  '@capacitor/core@9.0.0':
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/device@8.0.3(@capacitor/core@8.6.3)':
+  '@capacitor/device@8.0.3(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3)':
+  '@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
       '@capacitor/synapse': 1.0.4
 
-  '@capacitor/haptics@8.0.2(@capacitor/core@8.6.3)':
+  '@capacitor/haptics@8.0.2(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/ios@8.6.3(@capacitor/core@8.6.3)':
+  '@capacitor/ios@9.0.0(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/local-notifications@8.3.1(@capacitor/core@8.6.3)':
+  '@capacitor/local-notifications@8.3.1(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/network@8.0.1(@capacitor/core@8.6.3)':
+  '@capacitor/network@8.0.1(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/preferences@8.0.1(@capacitor/core@8.6.3)':
+  '@capacitor/preferences@8.0.1(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/screen-orientation@8.0.2(@capacitor/core@8.6.3)':
+  '@capacitor/screen-orientation@8.0.2(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
   '@capacitor/synapse@1.0.4': {}
 
@@ -4960,15 +4960,15 @@ snapshots:
 
   camelcase@6.3.0: {}
 
-  capacitor-blob-writer@1.1.19(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3)):
+  capacitor-blob-writer@1.1.19(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0)):
     dependencies:
-      '@capacitor/core': 8.6.3
-      '@capacitor/filesystem': 8.1.6(@capacitor/core@8.6.3)
+      '@capacitor/core': 9.0.0
+      '@capacitor/filesystem': 8.1.6(@capacitor/core@9.0.0)
 
-  capacitor-voice-recorder@7.0.6(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3)):
+  capacitor-voice-recorder@7.0.6(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0)):
     dependencies:
-      '@capacitor/core': 8.6.3
-      capacitor-blob-writer: 1.1.19(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3))
+      '@capacitor/core': 9.0.0
+      capacitor-blob-writer: 1.1.19(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0))
       get-blob-duration: 1.2.0
     transitivePeerDependencies:
       - '@capacitor/filesystem'
