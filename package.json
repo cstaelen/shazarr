@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.0.0",
     "@ionic/cli": "^7.2.1",
     "@playwright/test": "^1.65.1",
     "@types/react": "^19.3.3",
