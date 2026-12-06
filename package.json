@@ -25,13 +25,13 @@
     "testing:update-snapshots": "docker run --rm -it -v .:/srv -v /srv/node_modules -w /srv mcr.microsoft.com/playwright:v$(node -p \"require('@playwright/test/package.json').version\")-noble sh -c 'npm i -g pnpm@10.28.2 && pnpm install --no-frozen-lockfile && pnpm exec playwright test --update-snapshots'"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.3",
+    "@capacitor/android": "^9.0.0",
     "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.6.3",
+    "@capacitor/core": "^9.0.0",
     "@capacitor/device": "^8.0.3",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/haptics": "^8.0.2",
-    "@capacitor/ios": "^8.6.3",
+    "@capacitor/ios": "^9.0.0",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/network": "^8.0.1",
     "@capacitor/preferences": "^8.0.1",
@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.0.0",
     "@ionic/cli": "^7.2.1",
     "@playwright/test": "^1.65.1",
     "@types/react": "^19.3.3",
