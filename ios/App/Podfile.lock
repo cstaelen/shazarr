@@ -1,9 +1,9 @@
 PODS:
-  - Capacitor (8.6.3):
-    - CapacitorCordova
+  - Capacitor (9.0.0)
   - CapacitorApp (8.1.2):
     - Capacitor
-  - CapacitorCordova (8.6.3)
+  - CapacitorCordova (9.0.0):
+    - Capacitor (= 9.0.0)
   - CapacitorDevice (8.0.3):
     - Capacitor
   - CapacitorFilesystem (8.1.6):
@@ -65,9 +65,9 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/capacitor-voice-recorder"
 
 SPEC CHECKSUMS:
-  Capacitor: 25815a259c80262559f9948d4e0f9513e242cea2
+  Capacitor: 88101181d0a7c34bde39482f1a2b4f1e322c2658
   CapacitorApp: 7b7e43debe505bc61beedb83796aa1368c86078b
-  CapacitorCordova: f626648e769cb79faff38be441cc1b658665985a
+  CapacitorCordova: 786880824a3873682f3cec34d1ba7c9e33c0dec8
   CapacitorDevice: 708e742b60a61572cd593e44c809592e8f31da14
   CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
   CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
@@ -78,6 +78,6 @@ SPEC CHECKSUMS:
   CapacitorVoiceRecorder: 9158861be982f32d411769723a4d813d6ce46135
   IONFilesystemLib: 306469e4c563f61de82d7bca2bbfed9e64d1b2d2
 
-PODFILE CHECKSUM: 440a0b9501c6cdc07869d0c0e8a3ffcbbcb49811
+PODFILE CHECKSUM: d5204ec30393afb20798fa814e9466602cf9b6a3
 
 COCOAPODS: 1.17.0
