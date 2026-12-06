@@ -1,0 +1,335 @@
+name: Release
+
+# CHANGELOG.md holds the version; the pipeline owns the tag and the release.
+#
+#   top entry has no release yet   ->  build APK + IPA, tag the tested commit,
+#   or is still a pre-release           open the pre-release, attach both builds,
+#                                       label the issues it mentions
+#   you flip the release to Latest ->  retire the pre-release label and close
+#                                       the issues it had marked. Nothing is
+#                                       rebuilt: the attached builds already
+#                                       are the ones that ship, and re-running
+#                                       the signer would swap a tested binary
+#                                       for a fresh one under the same version.
+#   top entry is already Latest    ->  lint + tests only, no build
+#
+# Pushing a v* tag by hand no longer releases anything. Bump CHANGELOG.md,
+# merge, and the tag follows the tested commit.
+
+on:
+  push:
+    branches: [main]
+  release:
+    # 'released' is the only ship signal: it fires both when a release is
+    # published and when a pre-release is flipped to a release. 'published'
+    # fires for pre-releases too, so it cannot tell the two apart.
+    types: [released]
+  workflow_dispatch:
+
+concurrency:
+  # Keyed on the workflow, not the ref: a push to main is refs/heads/main and
+  # a release flip is refs/tags/vX, so a per-ref group puts them in different
+  # buckets and lets them race over the same tag and release.
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Already in use in this repo, so no new label is introduced.
+  PRERELEASE_LABEL: "pre-release"
+
+jobs:
+  prepare:
+    name: Resolve release state
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      version_code: ${{ steps.resolve.outputs.version_code }}
+      mode: ${{ steps.resolve.outputs.mode }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version and mode
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # A dispatch from anywhere but main would build and tag an unmerged
+          # commit.
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow from main, not $GITHUB_REF." >&2
+            exit 1
+          fi
+
+          version="$(.github/scripts/changelog-entry.sh version)"
+          tag="v$version"
+
+          # Android's versionCode and iOS's CFBundleVersion must both be
+          # integers that never go backwards. 10# forces base 10, so a padded
+          # component such as 08 is not read as a bad octal literal.
+          IFS=. read -r major minor patch <<< "${version%%-*}"
+
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "version_code=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))"
+          } >> "$GITHUB_OUTPUT"
+
+          # Flipped to Latest: the tag carries the version, and it has to be
+          # the one the notes were generated from.
+          if [ "$EVENT_NAME" = "release" ]; then
+            if [ "$REF_NAME" != "$tag" ]; then
+              echo "::error::Release tag $REF_NAME does not match the CHANGELOG.md top entry ($tag)." >&2
+              exit 1
+            fi
+            echo "mode=publish" >> "$GITHUB_OUTPUT"
+            echo "::notice::$tag went Latest. Nothing is rebuilt; the attached builds are the ones that shipped."
+            exit 0
+          fi
+
+          # Any dependabot commit in the push makes it a dependency push, and
+          # those move neither the tag nor the release. Rebuild on demand with
+          # "Run workflow", which carries no commits.
+          # Authors are the discriminator, not committers: auto-merge commits
+          # every push as github-actions[bot], humans included.
+          if jq -e '
+            [.commits[]?.author | (.username // .name // "")]
+            | any(. == "dependabot[bot]")
+          ' "$GITHUB_EVENT_PATH" >/dev/null; then
+            echo "mode=idle" >> "$GITHUB_OUTPUT"
+            echo "::notice::Dependency push, leaving the tag and the release alone"
+            exit 0
+          fi
+
+          # none means no release yet, prerelease means the cycle is still open,
+          # and latest means this version already shipped. The script gives up
+          # rather than guess when the API will not answer, and 'set -e' turns
+          # that into a red job instead of a wrong mode.
+          state="$(.github/scripts/release-state.sh "$tag")"
+          if [ "${state%% *}" = "latest" ]; then
+            echo "mode=idle" >> "$GITHUB_OUTPUT"
+            echo "::notice::$tag is already out as Latest. Bump CHANGELOG.md to start the next cycle."
+          else
+            echo "mode=prerelease" >> "$GITHUB_OUTPUT"
+            echo "::notice::Preparing $tag: APK + IPA, tag, pre-release"
+          fi
+
+  # Deliberately no "needs: prepare": these are the only CI main gets, so a
+  # broken prepare must not take them down with it. Skipped on a release flip,
+  # which only moves labels around: the checkout sits on the tag there, so this
+  # would re-test an older commit for nothing.
+  quality:
+    if: github.event_name != 'release'
+    uses: ./.github/workflows/oxlint.yml
+
+  test:
+    needs: quality
+    uses: ./.github/workflows/playwright.yml
+
+  # The expensive half, and the macOS runner is the scarcest resource here, so
+  # both are gated on the tests and on there being something to release.
+  apk:
+    needs: [prepare, test]
+    if: needs.prepare.outputs.mode == 'prerelease'
+    uses: ./.github/workflows/build-apk.yml
+    with:
+      version_name: ${{ needs.prepare.outputs.version }}
+      version_code: ${{ needs.prepare.outputs.version_code }}
+      vite_version: ${{ needs.prepare.outputs.tag }}
+    secrets: inherit
+
+  # No `secrets: inherit`: the IPA ships unsigned, so this build needs none,
+  # and the Android keystore has no business reaching a macOS runner.
+  ipa:
+    needs: [prepare, test]
+    if: needs.prepare.outputs.mode == 'prerelease'
+    uses: ./.github/workflows/build-ipa.yml
+    with:
+      marketing_version: ${{ needs.prepare.outputs.version }}
+      project_version: ${{ needs.prepare.outputs.version_code }}
+      vite_version: ${{ needs.prepare.outputs.tag }}
+
+  publish_prerelease:
+    name: Tag and refresh the pre-release
+    runs-on: ubuntu-latest
+    needs: [prepare, apk, ipa]
+    if: needs.prepare.outputs.mode == 'prerelease'
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Both builds into one folder, which is what `gh release upload` takes.
+      # They upload with if-no-files-found: error and this job needs them both,
+      # so an empty folder is not a case this has to guard against.
+      - name: Download the builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: app-*
+          merge-multiple: true
+          path: assets
+
+      # After the builds, never before: a tag moved onto a commit whose build
+      # failed would claim binaries that were never produced, and the next flip
+      # to Latest would ship that tag.
+      #
+      # The tag tracks the tested commit for as long as the release is a
+      # pre-release, so flipping it to Latest ships what was tested rather
+      # than whatever the commit was when the pre-release first went out.
+      - name: Create or move the tag
+        run: |
+          set -euo pipefail
+
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            state="$(.github/scripts/release-state.sh "$TAG")"
+            if [ "${state%% *}" = "latest" ]; then
+              echo "::error::$TAG is already out as Latest. Refusing to move its tag." >&2
+              exit 1
+            fi
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/$TAG" \
+              -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            echo "::notice::Moved tag $TAG onto $GITHUB_SHA"
+          else
+            gh api --method POST "repos/$GH_REPO/git/refs" \
+              -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+            echo "::notice::Created tag $TAG at $GITHUB_SHA"
+          fi
+
+      # The notes are a pure function of CHANGELOG.md plus the contributor
+      # block GitHub computes, so re-running this job always lands on the same
+      # text. The flip side: the body is rewritten on every refresh of the
+      # cycle, so editing the release notes in the UI does not survive the next
+      # push to main. Edit CHANGELOG.md instead.
+      - name: Build release notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+
+          .github/scripts/changelog-entry.sh body > notes.md
+
+          previous="$(gh release list --limit 100 --json tagName,isDraft,isPrerelease \
+            --jq 'map(select(.isDraft == false and .isPrerelease == false)) | first | .tagName // ""')"
+
+          # Ask GitHub for the notes it would have generated and keep only the
+          # "New Contributors" block, dropping the (dependabot-heavy) PR list.
+          generated=""
+          if [ -n "$previous" ]; then
+            generated="$(gh api --method POST "repos/$GH_REPO/releases/generate-notes" \
+              -f tag_name="$TAG" \
+              -f target_commitish="$GITHUB_SHA" \
+              -f previous_tag_name="$previous" \
+              --jq .body || true)"
+          fi
+
+          contributors="$(printf '%s\n' "$generated" | awk '
+            /^\*\*Full Changelog\*\*/ { seen = 0 }
+            /^## New Contributors/     { seen = 1 }
+            seen                       { print }
+          ')"
+
+          if [ -n "$contributors" ]; then
+            # One blank line before the block, two before Full Changelog: that
+            # is the exact spacing of GitHub's own generated notes.
+            printf '\n%s\n' "$contributors" >> notes.md
+          fi
+
+          if [ -n "$previous" ]; then
+            printf '\n\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
+              "$GH_REPO" "$previous" "$TAG" >> notes.md
+          fi
+
+          cat notes.md
+
+      - name: Create or update the pre-release
+        run: |
+          set -euo pipefail
+
+          jq -n \
+            --arg tag "$TAG" \
+            --rawfile notes notes.md \
+            '{
+              tag_name: $tag,
+              name: $tag,
+              body: $notes,
+              draft: false,
+              prerelease: true
+            }' > payload.json
+
+          state="$(.github/scripts/release-state.sh "$TAG")"
+
+          case "${state%% *}" in
+            none)
+              gh api --method POST "repos/$GH_REPO/releases" --input payload.json >/dev/null
+              echo "::notice::Opened pre-release $TAG"
+              ;;
+            latest)
+              echo "::error::$TAG is already out as Latest. Refusing to turn it back into a pre-release." >&2
+              exit 1
+              ;;
+            *)
+              gh api --method PATCH "repos/$GH_REPO/releases/${state##* }" --input payload.json >/dev/null
+              echo "::notice::Updated pre-release $TAG"
+              ;;
+          esac
+
+      # --clobber: on every refresh of the cycle the assets keep the same file
+      # names, and uploading an existing name is a 422 otherwise.
+      - name: Attach the builds
+        run: |
+          set -euo pipefail
+          ls -lh assets
+          gh release upload "$TAG" assets/* --clobber
+
+      - name: Move the issues listed in the changelog entry
+        env:
+          PRERELEASE_COMMENT: |
+            [Bot] The change is available in the ${{ needs.prepare.outputs.tag }} pre-release build (signed APK for Android, unsigned IPA for iOS).
+            Could you please confirm that it works as intended?
+        run: |
+          .github/scripts/label-changelog-issues.sh \
+            --add "$PRERELEASE_LABEL" \
+            --comment-on-add "$PRERELEASE_COMMENT"
+
+  settle_issues:
+    name: Close the shipped issues
+    runs-on: ubuntu-latest
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'publish'
+    permissions:
+      # An explicit block zeroes every scope it omits, and checkout needs the
+      # token to be able to read the repo.
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The build is out now, so the pointer to the pre-release is stale and
+      # the issue has nothing left to wait for. Checked out at the tag, so the
+      # changelog entry read here is the one that just shipped.
+      - name: Retire the label and close the changelog issues
+        env:
+          RELEASE_COMMENT: |
+            [Bot] Released in ${{ needs.prepare.outputs.tag }} (signed APK for Android, unsigned IPA for iOS, both attached to the release).
+        run: |
+          .github/scripts/label-changelog-issues.sh \
+            --remove "$PRERELEASE_LABEL" \
+            --close-if-labeled "$PRERELEASE_LABEL" \
+            --comment-on-close "$RELEASE_COMMENT"

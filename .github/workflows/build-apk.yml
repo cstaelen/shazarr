@@ -1,39 +1,43 @@
-name: APK deployment Workflow
+name: Build APK
+
+# Reusable: the PR workflow calls it with a throwaway version, the release
+# workflow with the one CHANGELOG.md declares. The build steps lived in two
+# near-identical copies before, which is how the PR copy ended up on an older
+# setup-gradle than the release one.
 on:
-  # workflow_dispatch:
-  # push:
-  #   branches-ignore: [main, gh-pages]
-  push:
-    branches:
-      - main
-    tags:
-      - v*
-
-# Shared with the IPA workflow so the two never update the same release
-# concurrently. This workflow owns the generated release notes.
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
-
-# Job 1 - Build Signed AAB
+  workflow_call:
+    inputs:
+      version_name:
+        description: Android versionName, e.g. 0.3.10 or 0.0.0-pr403.
+        required: true
+        type: string
+      version_code:
+        description: Android versionCode. Android refuses to install over a higher one.
+        required: true
+        type: string
+      vite_version:
+        description: VITE_CURRENT_VERSION baked into the web build, e.g. v0.3.10.
+        required: true
+        type: string
+      gradle_args:
+        description: Gradle invocation. The release only needs the APK assembled.
+        required: false
+        type: string
+        default: assembleRelease
 
 jobs:
   build:
     name: Build Signed APK
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: read
+    env:
+      VITE_CURRENT_VERSION: ${{ inputs.vite_version }}
+      VERSION_NAME: ${{ inputs.version_name }}
+      VERSION_CODE: ${{ inputs.version_code }}
+      GRADLE_ARGS: ${{ inputs.gradle_args }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set version env vars
-        run: |
-          TAG=${GITHUB_REF#refs/tags/v}
-          echo "VITE_CURRENT_VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
-          echo "VERSION_NAME=${TAG}" >> $GITHUB_ENV
-          MAJOR=$(echo $TAG | cut -d. -f1)
-          MINOR=$(echo $TAG | cut -d. -f2)
-          PATCH=$(echo $TAG | cut -d. -f3)
-          echo "VERSION_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))" >> $GITHUB_ENV
 
       - uses: pnpm/action-setup@v4
         name: Install pnpm
@@ -44,12 +48,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20.x
+
       - name: Setup build tool version variable
         shell: bash
         run: |
           BUILD_TOOL_VERSION=$(ls /usr/local/lib/android/sdk/build-tools/ | tail -n 1)
           echo "BUILD_TOOL_VERSION=$BUILD_TOOL_VERSION" >> $GITHUB_ENV
           echo Last build tool version is: $BUILD_TOOL_VERSION
+
       - name: Install app dependencies
         run: pnpm install ${{ github.actor == 'dependabot[bot]' && '--no-frozen-lockfile' || '--frozen-lockfile' }}
 
@@ -57,16 +63,17 @@ jobs:
         run: pnpm run build
 
       - name: Capacitor copy
-        run: npx cap copy android
+        run: pnpm exec cap copy android
 
       - name: Capacitor update
-        run: npx cap update android
+        run: pnpm exec cap update android
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+
       - name: Make gradlew executable
         working-directory: ./android
         run: chmod +x gradlew
@@ -74,9 +81,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Unquoted on purpose: the input may carry several arguments.
       - name: Execute Gradle build
         working-directory: ./android
-        run: ./gradlew assembleRelease
+        run: ./gradlew $GRADLE_ARGS
 
       - name: Sign APK
         env:
@@ -100,13 +108,4 @@ jobs:
         with:
           name: app-bundle
           path: android/app/build/outputs/apk/release/shazarr-signed.apk
-
-      - name: Create Github Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          prerelease: true
-          files: |
-            android/app/build/outputs/apk/release/shazarr-signed.apk
-
-      - run: echo Build status report=${{ job.status }}
+          if-no-files-found: error
