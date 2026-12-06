@@ -6,10 +6,9 @@
 name: Oxc (oxlint + oxfmt)
 
 on:
-  push:
-    branches: ["main"]
-  # Called by the "Pull request" workflow, which gates the APK/IPA builds behind
-  # these jobs. Running on `pull_request` as well would duplicate every PR run.
+  # Called by the "Pull request" and "Release" workflows, which gate the
+  # APK/IPA builds behind these jobs. Triggering on push or pull_request as
+  # well would run every one of them twice.
   workflow_call:
 
 jobs:

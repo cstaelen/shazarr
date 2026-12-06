@@ -1,41 +1,36 @@
-name: IPA deployment Workflow
+name: Build IPA
 
+# Reusable: the PR workflow calls it with a throwaway version, the release
+# workflow with the one CHANGELOG.md declares.
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - v*
-
-# Shared with the APK workflow so the two never call the release API at the same
-# time for one tag: concurrent updates to the same release can clobber each
-# other's assets and notes. The APK workflow owns the generated release notes.
-# Both workflows must agree on cancel-in-progress: a `true` on either side would
-# cancel the other one mid-upload, since they share the group.
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  workflow_call:
+    inputs:
+      marketing_version:
+        description: CFBundleShortVersionString, e.g. 0.3.10 or 0.0.0-pr403.
+        required: true
+        type: string
+      project_version:
+        description: CFBundleVersion. Sideloaders compare it to offer an update.
+        required: true
+        type: string
+      vite_version:
+        description: VITE_CURRENT_VERSION baked into the web build, e.g. v0.3.10.
+        required: true
+        type: string
 
 jobs:
   build:
     name: Build unsigned IPA
     runs-on: macos-latest
     timeout-minutes: 30
-    # A push to main runs the workflow but skips this job: only tags release.
-    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: read
+    env:
+      VITE_CURRENT_VERSION: ${{ inputs.vite_version }}
+      MARKETING_VERSION: ${{ inputs.marketing_version }}
+      CURRENT_PROJECT_VERSION: ${{ inputs.project_version }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set version env vars
-        run: |
-          set -euo pipefail
-          TAG=${GITHUB_REF#refs/tags/v}
-          echo "VITE_CURRENT_VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
-          echo "MARKETING_VERSION=${TAG}" >> $GITHUB_ENV
-          MAJOR=$(echo $TAG | cut -d. -f1)
-          MINOR=$(echo $TAG | cut -d. -f2)
-          PATCH=$(echo $TAG | cut -d. -f3)
-          echo "CURRENT_PROJECT_VERSION=$((MAJOR * 10000 + MINOR * 100 + PATCH))" >> $GITHUB_ENV
 
       - uses: pnpm/action-setup@v4
         name: Install pnpm
@@ -48,22 +43,27 @@ jobs:
           cache: "pnpm"
 
       - name: Install app dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install ${{ github.actor == 'dependabot[bot]' && '--no-frozen-lockfile' || '--frozen-lockfile' }}
 
       - name: Build project app
         run: pnpm run build
 
-      # `copy` only, not `sync`: the release must be built from the Podfile and
-      # Podfile.lock we commit, not from ones regenerated on the runner.
+      # `copy` only, deliberately not `sync`/`update`: those rewrite the Podfile
+      # from the resolved plugin paths, so the build would no longer test the
+      # Podfile we actually commit.
       - name: Capacitor copy
         run: pnpm exec cap copy ios
 
+      # --deployment forbids touching Podfile.lock, so this goes red whenever the
+      # committed lock has drifted from the committed Podfile instead of silently
+      # repairing it. That drift is what broke iOS builds in issue #385, and what
+      # a dependabot bump of @capacitor/* reintroduces if nothing checks it.
       - name: Install pods from committed lockfile
         working-directory: ./ios/App
         run: pod install --deployment
 
       # MARKETING_VERSION / CURRENT_PROJECT_VERSION are hardcoded to 1.0 / 1 in
-      # project.pbxproj, so they are overridden here to match the tag.
+      # project.pbxproj, so they are overridden here.
       - name: Build unsigned Release app
         run: |
           xcodebuild \
@@ -80,7 +80,8 @@ jobs:
             CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
             build
 
-      # xcodebuild can exit 0 while erroring out and producing nothing.
+      # xcodebuild can exit 0 while erroring out and producing nothing, so assert
+      # the bundle exists rather than trusting the exit code.
       - name: Verify app bundle was produced
         run: test -d build/ios/Build/Products/Release-iphoneos/Shazarr.app
 
@@ -106,11 +107,4 @@ jobs:
         with:
           name: app-ipa
           path: build/shazarr-unsigned.ipa
-
-      - name: Attach IPA to Github Release
-        uses: softprops/action-gh-release@v2
-        with:
-          prerelease: true
-          files: build/shazarr-unsigned.ipa
-
-      - run: echo Build status report=${{ job.status }}
+          if-no-files-found: error
