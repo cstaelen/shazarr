@@ -40,8 +40,8 @@ importers:
         specifier: ^8.0.3
         version: 8.0.3(@capacitor/core@9.0.0)
       '@capacitor/filesystem':
-        specifier: ^8.1.6
-        version: 8.1.6(@capacitor/core@9.0.0)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.0.0)
       '@capacitor/haptics':
         specifier: ^8.0.2
         version: 8.0.2(@capacitor/core@9.0.0)
@@ -77,7 +77,7 @@ importers:
         version: 2.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       capacitor-voice-recorder:
         specifier: ^7.0.6
-        version: 7.0.6(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0))
+        version: 7.0.6(@capacitor/core@9.0.0)(@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0))
       node:
         specifier: ^26.14.0
         version: 26.14.0
@@ -243,10 +243,10 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor/filesystem@8.1.6':
-    resolution: {integrity: sha512-gDSaxJB85Q4Iy0Ot4Qd/i8bCFK+qkT6RDQdr1Mv51UgWvHJQHXw+kzGP8wniBklakOor4Gh/6r4rEEFd0U+6Ww==}
+  '@capacitor/filesystem@9.0.0':
+    resolution: {integrity: sha512-+vyUuzuWFpBAhzOUF1AbfX4BqnUhRZBRrIDyYsBMjwoW9Y9PgJ/4RXDVQTm8pADasdvpGV6qF9jMJgSV+/GXCg==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/haptics@8.0.2':
     resolution: {integrity: sha512-c2hZzRR5Fk1tbTvhG1jhh2XBAf3EhnIerMIb2sl7Mt41Gxx1fhBJFDa0/BI1IbY4loVepyyuqNC9820/GZuoWQ==}
@@ -3814,7 +3814,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.0.0
 
-  '@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0)':
+  '@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0)':
     dependencies:
       '@capacitor/core': 9.0.0
       '@capacitor/synapse': 1.0.4
@@ -4967,15 +4967,15 @@ snapshots:
 
   camelcase@6.3.0: {}
 
-  capacitor-blob-writer@1.1.19(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0)):
+  capacitor-blob-writer@1.1.19(@capacitor/core@9.0.0)(@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0)):
     dependencies:
       '@capacitor/core': 9.0.0
-      '@capacitor/filesystem': 8.1.6(@capacitor/core@9.0.0)
+      '@capacitor/filesystem': 9.0.0(@capacitor/core@9.0.0)
 
-  capacitor-voice-recorder@7.0.6(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0)):
+  capacitor-voice-recorder@7.0.6(@capacitor/core@9.0.0)(@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0)):
     dependencies:
       '@capacitor/core': 9.0.0
-      capacitor-blob-writer: 1.1.19(@capacitor/core@9.0.0)(@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0))
+      capacitor-blob-writer: 1.1.19(@capacitor/core@9.0.0)(@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0))
       get-blob-duration: 1.2.0
     transitivePeerDependencies:
       - '@capacitor/filesystem'
