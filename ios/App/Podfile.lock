@@ -1,9 +1,9 @@
 PODS:
-  - Capacitor (9.0.0)
+  - Capacitor (9.1.0)
   - CapacitorApp (8.1.2):
     - Capacitor
-  - CapacitorCordova (9.0.0):
-    - Capacitor (= 9.0.0)
+  - CapacitorCordova (9.1.0):
+    - Capacitor (= 9.1.0)
   - CapacitorDevice (8.0.3):
     - Capacitor
   - CapacitorFilesystem (8.1.6):
@@ -65,9 +65,9 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/capacitor-voice-recorder"
 
 SPEC CHECKSUMS:
-  Capacitor: 88101181d0a7c34bde39482f1a2b4f1e322c2658
+  Capacitor: 8452a7a15cf2fedc0c3788745e1136e9b87bce42
   CapacitorApp: 7b7e43debe505bc61beedb83796aa1368c86078b
-  CapacitorCordova: 786880824a3873682f3cec34d1ba7c9e33c0dec8
+  CapacitorCordova: 88a51897bca10bee2c002510037e9d82d2e6b027
   CapacitorDevice: 708e742b60a61572cd593e44c809592e8f31da14
   CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
   CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
