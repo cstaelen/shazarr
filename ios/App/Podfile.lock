@@ -4,7 +4,7 @@ PODS:
     - Capacitor
   - CapacitorCordova (9.0.0):
     - Capacitor (= 9.0.0)
-  - CapacitorDevice (8.0.3):
+  - CapacitorDevice (9.0.2):
     - Capacitor
   - CapacitorFilesystem (8.1.6):
     - Capacitor
@@ -68,7 +68,7 @@ SPEC CHECKSUMS:
   Capacitor: 88101181d0a7c34bde39482f1a2b4f1e322c2658
   CapacitorApp: 7a7b06d9bb54e629b82bc00257dc4ff129c6763e
   CapacitorCordova: 786880824a3873682f3cec34d1ba7c9e33c0dec8
-  CapacitorDevice: 708e742b60a61572cd593e44c809592e8f31da14
+  CapacitorDevice: fe3816deb5bb46369d244d49f049bc990e2b248c
   CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
   CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
   CapacitorLocalNotifications: e0747a329ddde3074d52dc74a003688af90e42be
