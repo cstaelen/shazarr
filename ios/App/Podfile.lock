@@ -13,7 +13,7 @@ PODS:
     - Capacitor
   - CapacitorLocalNotifications (8.3.1):
     - Capacitor
-  - CapacitorNetwork (8.0.1):
+  - CapacitorNetwork (9.0.2):
     - Capacitor
   - CapacitorPreferences (8.0.1):
     - Capacitor
@@ -72,7 +72,7 @@ SPEC CHECKSUMS:
   CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
   CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
   CapacitorLocalNotifications: e0747a329ddde3074d52dc74a003688af90e42be
-  CapacitorNetwork: 8812ce60d11fb63d8f2e4ba51a49b2e59892ebe2
+  CapacitorNetwork: b66377d2511588a5d881dee83b1fafb5a946c483
   CapacitorPreferences: cca2021f386efb75947c850334447d9ff22b14f1
   CapacitorScreenOrientation: 0ccb98cbbfbb1dce509da837a3e35848128417ce
   CapacitorVoiceRecorder: 9158861be982f32d411769723a4d813d6ce46135
