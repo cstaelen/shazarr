@@ -31,8 +31,8 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0(@capacitor/core@9.0.0)
       '@capacitor/app':
-        specifier: ^8.1.2
-        version: 8.1.2(@capacitor/core@9.0.0)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.0.0)
       '@capacitor/core':
         specifier: ^9.0.0
         version: 9.0.0
@@ -220,10 +220,10 @@ packages:
     peerDependencies:
       '@capacitor/core': ^9.0.0
 
-  '@capacitor/app@8.1.2':
-    resolution: {integrity: sha512-uKBlsrXH0IdvUn69e/KKYbZ32A06pcrUdG8LWuZ/6y33YMXZXLEEdNSwl+jKS/SrsTWqnePs8EqSWaiQM3mUGA==}
+  '@capacitor/app@9.0.2':
+    resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/assets@4.0.0':
     resolution: {integrity: sha512-6fi6bYunaawAZ9kkbJheB1Kon7AbqS3AYblQ2ocAnHGyO7YQX3gsgcH7hptklrpbcLT8B6KMyuBZqfDgChCyrw==}
@@ -3756,7 +3756,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.0.0
 
-  '@capacitor/app@8.1.2(@capacitor/core@9.0.0)':
+  '@capacitor/app@9.0.2(@capacitor/core@9.0.0)':
     dependencies:
       '@capacitor/core': 9.0.0
 
