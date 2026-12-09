@@ -9,7 +9,27 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    ignore:
+      # @capacitor/filesystem 9 needs AGP 9, and AGP 9 rejects
+      # getDefaultProguardFile('proguard-android.txt') — which is exactly what
+      # capacitor-voice-recorder 7.0.6 (its latest release) still calls. Nothing
+      # we can fix on our side, so stop reopening the PR. Drop this entry once
+      # voice-recorder ships an AGP 9 compatible build.
+      - dependency-name: "@capacitor/filesystem"
+        update-types: ["version-update:semver-major"]
     groups:
+      # Every capacitor bump has to touch ios/App/Podfile.lock, so one PR per
+      # package means they all conflict with each other and each merge leaves
+      # the rest behind. Keeping them in a single PR — majors included — makes
+      # it one lockfile update and one merge.
+      capacitor:
+        patterns:
+          - "@capacitor/*"
+          - "capacitor-*"
+        update-types:
+          - "major"
+          - "minor"
+          - "patch"
       root-dependencies:
         patterns:
           - "*"
