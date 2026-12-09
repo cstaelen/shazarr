@@ -1,9 +1,9 @@
 PODS:
-  - Capacitor (9.0.0)
+  - Capacitor (9.1.1)
   - CapacitorApp (9.0.2):
     - Capacitor
-  - CapacitorCordova (9.0.0):
-    - Capacitor (= 9.0.0)
+  - CapacitorCordova (9.1.1):
+    - Capacitor (= 9.1.1)
   - CapacitorDevice (9.0.2):
     - Capacitor
   - CapacitorFilesystem (8.1.6):
@@ -13,7 +13,7 @@ PODS:
     - Capacitor
   - CapacitorLocalNotifications (8.3.1):
     - Capacitor
-  - CapacitorNetwork (8.0.1):
+  - CapacitorNetwork (9.0.2):
     - Capacitor
   - CapacitorPreferences (8.0.1):
     - Capacitor
@@ -65,14 +65,14 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/capacitor-voice-recorder"
 
 SPEC CHECKSUMS:
-  Capacitor: 88101181d0a7c34bde39482f1a2b4f1e322c2658
+  Capacitor: 34d1836085d41b5f632cdff7ce80609247686780
   CapacitorApp: 7a7b06d9bb54e629b82bc00257dc4ff129c6763e
-  CapacitorCordova: 786880824a3873682f3cec34d1ba7c9e33c0dec8
+  CapacitorCordova: 3a3fffb48d9d1ac4f87ac5c87a8eb5b8b32ac4e6
   CapacitorDevice: fe3816deb5bb46369d244d49f049bc990e2b248c
   CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
   CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
   CapacitorLocalNotifications: e0747a329ddde3074d52dc74a003688af90e42be
-  CapacitorNetwork: 8812ce60d11fb63d8f2e4ba51a49b2e59892ebe2
+  CapacitorNetwork: b66377d2511588a5d881dee83b1fafb5a946c483
   CapacitorPreferences: cca2021f386efb75947c850334447d9ff22b14f1
   CapacitorScreenOrientation: 0ccb98cbbfbb1dce509da837a3e35848128417ce
   CapacitorVoiceRecorder: 9158861be982f32d411769723a4d813d6ce46135
