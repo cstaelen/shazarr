@@ -31,7 +31,12 @@ concurrency:
 jobs:
   sync:
     name: Sync Podfile.lock
-    if: github.actor == 'dependabot[bot]'
+    # Not `github.actor == 'dependabot[bot]'`: that holds only for dependabot's own
+    # first push. Click "Update branch" on the PR and the actor becomes a human, so
+    # the sync silently skipped exactly when the lockfile had just gone stale again.
+    # The head-repo check keeps this closed to forks, which is what actually matters
+    # here since the job holds a write token.
+    if: startsWith(github.head_ref, 'dependabot/') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
