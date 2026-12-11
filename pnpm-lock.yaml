@@ -43,23 +43,23 @@ importers:
         specifier: ^8.1.6
         version: 8.1.6(@capacitor/core@9.1.1)
       '@capacitor/haptics':
-        specifier: ^8.0.2
-        version: 8.0.2(@capacitor/core@9.1.1)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.1.1)
       '@capacitor/ios':
         specifier: ^9.1.1
         version: 9.1.1(@capacitor/core@9.1.1)
       '@capacitor/local-notifications':
-        specifier: ^8.3.1
-        version: 8.3.1(@capacitor/core@9.1.1)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.1.1)
       '@capacitor/network':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.1.1)
       '@capacitor/preferences':
-        specifier: ^8.0.1
-        version: 8.0.1(@capacitor/core@9.1.1)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.1)
       '@capacitor/screen-orientation':
-        specifier: ^8.0.2
-        version: 8.0.2(@capacitor/core@9.1.1)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.1)
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.3)(react@19.3.1)
@@ -248,35 +248,35 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor/haptics@8.0.2':
-    resolution: {integrity: sha512-c2hZzRR5Fk1tbTvhG1jhh2XBAf3EhnIerMIb2sl7Mt41Gxx1fhBJFDa0/BI1IbY4loVepyyuqNC9820/GZuoWQ==}
+  '@capacitor/haptics@9.0.0':
+    resolution: {integrity: sha512-WQCYaUm8Mq84JeB7vhfnChZuNjSZsTMa8hYRNhsEVwPKCuToMx3kKe3E2l6p21PjA1eeaEpbG2WXIf3uXjhIbw==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/ios@9.1.1':
     resolution: {integrity: sha512-fg4ylRnk52MsxcHdwZrXqw8+TT1oULDXX+eowHIwu68aUahBuz+Wgj1WzM/T+SHc0k6gEsKMNBNLnyeZQ+F2xg==}
     peerDependencies:
       '@capacitor/core': ^9.1.0
 
-  '@capacitor/local-notifications@8.3.1':
-    resolution: {integrity: sha512-F7zu/+p/mIR958YP4axOkeI5hBKRaXDyYjbNPrAil2wWfd7OxScPSTvP9t85NpQ0eULVRu0/sntoxOg6ck477A==}
+  '@capacitor/local-notifications@9.0.0':
+    resolution: {integrity: sha512-yWewzHPjC/RK6Uw/plFL94p5mUCS9is3SdEhBXnqBnq7VPyzzTq+IhUR28iFeEWNpQFMuvuN0rQF4WKBuMTeNw==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/network@9.0.2':
     resolution: {integrity: sha512-BEox9y702NcYx5CmOcoVnAI5BYAhf8tAL7fGmg3dkk4avUh3en97cTPgRsHBPy7IlJPJCrT1u+yVttaNBR0OGw==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/preferences@8.0.1':
-    resolution: {integrity: sha512-T6no3ebi79XJCk91U3Jp/liJUwgBdvHR+s6vhvPkPxSuch7z3zx5Rv1bdWM6sWruNx+pViuEGqZvbfCdyBvcHQ==}
+  '@capacitor/preferences@9.0.2':
+    resolution: {integrity: sha512-erygUSk9qOgDEmaKlxPGCtKjbVDnaO+EOBeNJCIycS5ohGKMipMz2pfCqPNQwqFT+DUVMVIZU11nq9t/h+k9pQ==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/screen-orientation@8.0.2':
-    resolution: {integrity: sha512-4hC/LBRI3m0Mm3J+U7NyFd3WtQt/GryYgutOqygP1NTw3eAn1p1d+88Z8GwsuGpRj2vxyWySDUJSndXyAfxwUw==}
+  '@capacitor/screen-orientation@9.0.2':
+    resolution: {integrity: sha512-eL3I3yL1TUYU58eigFF4xHfZqThW/EKOIA8kDkTBuKY2Np/EPgxCPaGcECwFBDUf2l0nCHlZ2Ma2Hn60WwDcTQ==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/synapse@1.0.4':
     resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
@@ -3819,7 +3819,7 @@ snapshots:
       '@capacitor/core': 9.1.1
       '@capacitor/synapse': 1.0.4
 
-  '@capacitor/haptics@8.0.2(@capacitor/core@9.1.1)':
+  '@capacitor/haptics@9.0.0(@capacitor/core@9.1.1)':
     dependencies:
       '@capacitor/core': 9.1.1
 
@@ -3827,7 +3827,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.1.1
 
-  '@capacitor/local-notifications@8.3.1(@capacitor/core@9.1.1)':
+  '@capacitor/local-notifications@9.0.0(@capacitor/core@9.1.1)':
     dependencies:
       '@capacitor/core': 9.1.1
 
@@ -3835,11 +3835,11 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.1.1
 
-  '@capacitor/preferences@8.0.1(@capacitor/core@9.1.1)':
+  '@capacitor/preferences@9.0.2(@capacitor/core@9.1.1)':
     dependencies:
       '@capacitor/core': 9.1.1
 
-  '@capacitor/screen-orientation@8.0.2(@capacitor/core@9.1.1)':
+  '@capacitor/screen-orientation@9.0.2(@capacitor/core@9.1.1)':
     dependencies:
       '@capacitor/core': 9.1.1
 
