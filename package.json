@@ -42,7 +42,7 @@
     "@mui/material": "^9.6.0",
     "@uidotdev/usehooks": "^2.4.1",
     "capacitor-voice-recorder": "^7.0.6",
-    "node": "^26.15.0",
+    "node": "^26.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shazam-api": "^0.3.0"
@@ -51,7 +51,7 @@
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.1.1",
     "@ionic/cli": "^7.2.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -59,8 +59,8 @@
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "ts-prune": "^0.10.3",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.3"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   },
   "browserslist": {
     "production": [
